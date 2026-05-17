@@ -24,9 +24,47 @@ let GetUserById = (req, res)=>{
     res.json(data)
 }
 
-let CreateUser = (req, res)=>{}
+let CreateUser = (req, res)=>{
+    let reqData = req.body
+    console.log("Create User:", reqData)
+    let id = AllUsers.length+1
+    reqData.id =id
+    // save to array
+    AllUsers.push(reqData)
+    console.log("After insertion:", AllUsers)
+    let data={
+        message: "User Created Successfully",
+        data: AllUsers
+    }
+    res.json(data)
+}
 
-let UpdataUser = (req, res)=>{}
+let UpdataUser = (req, res)=>{
+    let id = req.params.id
+    let reqData = req.body
+    let matchedUser = AllUsers.find(
+        (ele)=>ele.id == id
+    )
+    if(matchedUser){
+        let name = reqData.name
+        let email = reqData.email
+        if(name){
+            matchedUser.name = name
+        }
+        if(email){
+            matchedUser.email =email
+        }
+        let data={
+            message: "User Created Successfully",
+            data: AllUsers
+        }
+        res.json(data)
+    } else{
+        res.json({
+            message: `Cannot find user with id ${id}`
+        })
+    }
+}
 
 let DeleteUser = (req, res)=>{}
 

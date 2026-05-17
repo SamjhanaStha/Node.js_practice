@@ -44,8 +44,8 @@ app.get(
 
 app.get("/users", GetAllUsers)
 app.get("/users/:id", GetUserById)
-app.post("users", CreateUser)
-app.put("/users", UpdataUser)
+app.post("/users", CreateUser)
+app.put("/users/:id", UpdataUser)
 app.delete("/users", DeleteUser)
 
 // server start and listen
