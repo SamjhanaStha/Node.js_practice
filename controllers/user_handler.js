@@ -66,6 +66,70 @@ let UpdataUser = (req, res)=>{
     }
 }
 
-let DeleteUser = (req, res)=>{}
+let DeleteUser = (req, res)=>{
+    let id = req.params.id
+    // Validation for bad request
+    if(id < 0){
+        res.status(400).json(
+            {
+                message: "ID is invalid"
+            }
+        )
+        return
+    }
 
-export {GetAllUsers, GetUserById, CreateUser, UpdataUser, DeleteUser}
+    // finding index of provided id from AllUsers array
+    let indexRelatedToId = AllUsers.findIndex(
+        (ele,i)=>{
+            return ele.id == id
+        }
+    )
+
+    if(indexRelatedToId == -1){
+        res.status(404).json(
+            {
+                message: `User with id ${id} not found`
+            }
+        )
+        return
+    }
+
+    // Removing the element at found index, remove only one element at found index
+    AllUsers.splice(indexRelatedToId,1)
+
+    let data = {
+        message: "User deleted successfully",
+        data: AllUsers
+    }
+    res.status(200).json(data)
+}
+
+let SearchUser = (req, res)=>{
+    let query = req.query
+    let name = query.name
+    let filteredData = []
+    if(name){
+        filteredData = AllUsers.filter(
+            (ele)=>{
+                return ele.name.toLowerCase().includes(name)
+            }
+        )
+    }
+
+    let email = query.email
+    if(email){
+        let temp = AllUsers.filter(
+            (ele)=>{
+                return ele.email.toLowerCase().includes(email)
+            }
+        )
+        filteredData = [...temp, ...filteredData]
+    }
+    let data = {
+        message: "User filtered successfully",
+        data: filteredData
+    }
+    res.status(200).json(data)
+}
+
+export {GetAllUsers, GetUserById, CreateUser, UpdataUser, DeleteUser, SearchUser}

@@ -1,6 +1,6 @@
 import express from 'express'
 import dotenv from 'dotenv'
-import { CreateUser, DeleteUser, GetAllUsers, GetUserById, UpdataUser } from './controllers/user_handler.js'
+import { CreateUser, DeleteUser, GetAllUsers, GetUserById, SearchUser, UpdataUser } from './controllers/user_handler.js'
 
 // loading .env
 dotenv.config()
@@ -46,7 +46,8 @@ app.get("/users", GetAllUsers)
 app.get("/users/:id", GetUserById)
 app.post("/users", CreateUser)
 app.put("/users/:id", UpdataUser)
-app.delete("/users", DeleteUser)
+app.delete("/users/:id", DeleteUser)
+app.get("/user/search", SearchUser)
 
 // server start and listen
 app.listen(
