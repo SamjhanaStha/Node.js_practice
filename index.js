@@ -1,6 +1,7 @@
 import express from 'express'
 import dotenv from 'dotenv'
 import { CreateUser, DeleteUser, GetAllUsers, GetUserById, SearchUser, UpdataUser } from './controllers/user_handler.js'
+import pool from './database/db.js'
 
 // loading .env
 dotenv.config()
@@ -17,9 +18,26 @@ let PORT = process.env.PORT || 8080
 // creating route
 app.get(
     "/",
-    (req, res)=>{
-        console.log("My first api initial route called")
-        res.send("Welcome to my node js api")
+    async (req, res)=>{
+        // console.log("My first api initial route called")
+        // res.send("Welcome to my node js api")
+        try{
+            let result = await pool.query
+            ("SELECT * FROM users")
+            res.json(
+                {
+                    message: "all users fetched successfully",
+                    data: result.rows
+                }
+            )
+        }
+        catch(e){  
+            console.log("database connection error:", e)
+            res.json({
+                error: "error in fetched users"
+            })
+
+        }
     }
 )
  
