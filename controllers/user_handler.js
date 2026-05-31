@@ -1,9 +1,15 @@
 import AllUsers from "../data/user_data.js"
+import pool from "../database/db.js"
 
-let GetAllUsers = (req, res)=>{
+let GetAllUsers = async(req, res)=>{
+    let fetchAllUsersQuery = 'SELECT * from users'
+    let result = await pool.query(fetchAllUsersQuery)
+    let usersData = result.rows
+    console.log("total users:", result.rowCount)
     let resData = {
         message: "All user fetched successfully",
-        data: AllUsers
+        // data: AllUsers
+        data: usersData
     }
     res.status(200).json(resData)
 }
@@ -24,22 +30,35 @@ let GetUserById = (req, res)=>{
     res.json(data)
 }
 
-let CreateUser = (req, res)=>{
-    let reqData = req.body
-    console.log("Create User:", reqData)
-    let id = AllUsers.length+1
-    reqData.id =id
-    // save to array
-    AllUsers.push(reqData)
-    console.log("After insertion:", AllUsers)
-    let data={
+let CreateUser = async(req, res)=>{
+    try{
+        let reqData = req.body
+        console.log("Create User:", reqData)
+        // let id = AllUsers.length+1
+        // reqData.id =id
+        // save to array
+        // AllUsers.push(reqData)
+        // console.log("After insertion:", AllUsers)
+
+        // save to database
+        let createUserQuery = `insert into users(name, email) values($1, $2) returning *`
+        let result = await pool.query(createUserQuery, [reqData.name, reqData.email])
+        let allUsersRes = await pool.query('select * from users')
+        let data={
         message: "User Created Successfully",
-        data: AllUsers
+        data: allUsersRes.rows
+        }
+        res.status(201).json(data)
+    } catch(e){
+        // console.error("CreateUser error:", e)
+        res.status(500).json({
+            error: "failed to create user",
+            // details: e.message
+        })
     }
-    res.json(data)
 }
 
-let UpdataUser = (req, res)=>{
+let UpdateUser = (req, res)=>{
     let id = req.params.id
     let reqData = req.body
     let matchedUser = AllUsers.find(
@@ -132,4 +151,4 @@ let SearchUser = (req, res)=>{
     res.status(200).json(data)
 }
 
-export {GetAllUsers, GetUserById, CreateUser, UpdataUser, DeleteUser, SearchUser}
+export {GetAllUsers, GetUserById, CreateUser, UpdateUser, DeleteUser, SearchUser}
